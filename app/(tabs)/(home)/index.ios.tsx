@@ -80,7 +80,7 @@ export default function HomeScreen() {
   };
 
   const saveValue = async () => {
-    console.log('Saving hourly value:', inputValue);
+    console.log('User tapped Save - saving hourly value and adding to history:', inputValue);
     try {
       await AsyncStorage.setItem(STORAGE_KEY, inputValue);
       await AsyncStorage.setItem(CURRENCY_KEY, currency);
@@ -114,7 +114,8 @@ export default function HomeScreen() {
   };
 
   const handleHomePress = () => {
-    console.log('Home button tapped - closing settings and returning to main view');
+    console.log('Home button tapped - returning to setup page');
+    setIsSetup(false);
     setShowSettings(false);
     setInputValue(hourlyValue);
   };
@@ -140,27 +141,6 @@ export default function HomeScreen() {
           }} 
         />
         <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
-          {isSetup && (
-            <View style={styles.topButtons}>
-              <TouchableOpacity
-                style={[
-                  styles.iconButton,
-                  {
-                    backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
-                  }
-                ]}
-                onPress={handleHomePress}
-              >
-                <IconSymbol
-                  ios_icon_name="house.fill"
-                  android_material_icon_name="home"
-                  size={22}
-                  color={isDark ? '#FFFFFF' : '#000000'}
-                />
-              </TouchableOpacity>
-            </View>
-          )}
-
           <View style={styles.setupContent}>
             <Text style={[styles.setupTitle, { color: isDark ? '#FFFFFF' : '#000000' }]}>
               {isSetup ? 'Settings' : 'Setup'}
@@ -332,6 +312,23 @@ export default function HomeScreen() {
       <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
         <View style={styles.topButtons}>
           <View style={styles.topButtonsLeft}>
+            <TouchableOpacity
+              style={[
+                styles.iconButton,
+                {
+                  backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
+                }
+              ]}
+              onPress={handleHomePress}
+            >
+              <IconSymbol
+                ios_icon_name="house.fill"
+                android_material_icon_name="home"
+                size={22}
+                color={isDark ? '#FFFFFF' : '#000000'}
+              />
+            </TouchableOpacity>
+
             <TouchableOpacity
               style={[
                 styles.iconButton,
