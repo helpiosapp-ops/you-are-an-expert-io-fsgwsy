@@ -5,7 +5,6 @@ import { Stack, useRouter } from 'expo-router';
 import { useTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { IconSymbol } from '@/components/IconSymbol';
-import { LinearGradient } from 'expo-linear-gradient';
 
 const HISTORY_KEY = '@minute_cost_history';
 
@@ -37,6 +36,8 @@ export default function HistoryScreen() {
         const historyData: HistoryEntry[] = JSON.parse(historyJson);
         console.log('Loaded history entries:', historyData.length);
         setHistory(historyData);
+      } else {
+        console.log('No history found');
       }
     } catch (error) {
       console.log('Error loading history:', error);
@@ -49,8 +50,11 @@ export default function HistoryScreen() {
       await AsyncStorage.removeItem(HISTORY_KEY);
       setHistory([]);
       setShowClearConfirm(false);
+      console.log('History cleared successfully');
     } catch (error) {
       console.log('Error clearing history:', error);
+      setHistory([]);
+      setShowClearConfirm(false);
     }
   };
 

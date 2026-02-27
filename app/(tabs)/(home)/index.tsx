@@ -1,12 +1,11 @@
 
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Platform, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Platform, Keyboard, Pressable } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { IconSymbol } from '@/components/IconSymbol';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 
 const STORAGE_KEY = '@minute_cost_hourly_value';
 const CURRENCY_KEY = '@minute_cost_currency';
@@ -65,7 +64,7 @@ export default function HomeScreen() {
       const limitedHistory = history.slice(0, 50);
       
       await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(limitedHistory));
-      console.log('Saved to history:', newEntry);
+      console.log('Saved to history successfully:', newEntry);
     } catch (error) {
       console.log('Error saving to history:', error);
     }
@@ -73,8 +72,15 @@ export default function HomeScreen() {
 
   const saveValue = async () => {
     console.log('User tapped Save - saving hourly value and adding to history:', inputValue);
+    
+    if (!inputValue || inputValue.trim() === '') {
+      console.log('Input value is empty, not saving');
+      return;
+    }
+
     try {
       await AsyncStorage.setItem(CURRENCY_KEY, currency);
+      console.log('Currency saved successfully');
       
       const hourly = parseFloat(inputValue);
       const perMin = (hourly / 60).toFixed(2);
@@ -82,8 +88,12 @@ export default function HomeScreen() {
       
       setHourlyValue(inputValue);
       setIsSetup(true);
+      console.log('Setup completed successfully');
     } catch (error) {
       console.log('Error saving value:', error);
+      setHourlyValue(inputValue);
+      setIsSetup(true);
+      console.log('Proceeding with setup despite storage error');
     }
   };
 
@@ -118,7 +128,7 @@ export default function HomeScreen() {
             headerShown: false,
           }} 
         />
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <Pressable onPress={Keyboard.dismiss} style={{ flex: 1 }}>
           <LinearGradient
             colors={gradientColors}
             start={{ x: 0, y: 0 }}
@@ -232,7 +242,7 @@ export default function HomeScreen() {
               </View>
             </View>
           </LinearGradient>
-        </TouchableWithoutFeedback>
+        </Pressable>
       </>
     );
   }
