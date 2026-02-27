@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Platform, Modal } from 'react-native';
+import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Platform } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -27,7 +27,6 @@ export default function HomeScreen() {
   const [currency, setCurrency] = useState<string>('€');
   const [isSetup, setIsSetup] = useState<boolean>(false);
   const [inputValue, setInputValue] = useState<string>('');
-  const [showClearConfirm, setShowClearConfirm] = useState<boolean>(false);
 
   useEffect(() => {
     console.log('Loading saved currency preference');
@@ -83,22 +82,6 @@ export default function HomeScreen() {
       setIsSetup(true);
     } catch (error) {
       console.log('Error saving value:', error);
-    }
-  };
-
-  const clearAllData = async () => {
-    console.log('Clearing all data');
-    try {
-      await AsyncStorage.removeItem(STORAGE_KEY);
-      await AsyncStorage.removeItem(CURRENCY_KEY);
-      await AsyncStorage.removeItem(HISTORY_KEY);
-      setHourlyValue('');
-      setInputValue('');
-      setCurrency('€');
-      setIsSetup(false);
-      setShowClearConfirm(false);
-    } catch (error) {
-      console.log('Error clearing data:', error);
     }
   };
 
@@ -212,64 +195,8 @@ export default function HomeScreen() {
                 Continue
               </Text>
             </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.clearButton}
-              onPress={() => {
-                console.log('Clear data button tapped');
-                setShowClearConfirm(true);
-              }}
-            >
-              <Text style={[styles.clearButtonText, { color: '#FF3B30' }]}>
-                Clear All Data
-              </Text>
-            </TouchableOpacity>
           </View>
         </View>
-
-        <Modal
-          visible={showClearConfirm}
-          transparent={true}
-          animationType="fade"
-          onRequestClose={() => setShowClearConfirm(false)}
-        >
-          <View style={styles.modalOverlay}>
-            <View style={[styles.modalContent, { backgroundColor: isDark ? '#1C1C1E' : '#FFFFFF' }]}>
-              <Text style={[styles.modalTitle, { color: isDark ? '#FFFFFF' : '#000000' }]}>
-                Clear All Data?
-              </Text>
-              <Text style={[styles.modalMessage, { color: isDark ? '#98989D' : '#8E8E93' }]}>
-                This will reset the app and remove all saved history.
-              </Text>
-              
-              <View style={styles.modalButtons}>
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.modalButtonCancel]}
-                  onPress={() => {
-                    console.log('Clear cancelled');
-                    setShowClearConfirm(false);
-                  }}
-                >
-                  <Text style={[styles.modalButtonText, { color: '#007AFF' }]}>
-                    Cancel
-                  </Text>
-                </TouchableOpacity>
-                
-                <TouchableOpacity
-                  style={[styles.modalButton, styles.modalButtonConfirm]}
-                  onPress={() => {
-                    console.log('Clear confirmed');
-                    clearAllData();
-                  }}
-                >
-                  <Text style={[styles.modalButtonText, { color: '#FF3B30' }]}>
-                    Clear
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </Modal>
       </>
     );
   }
@@ -409,15 +336,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '600',
   },
-  clearButton: {
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  clearButtonText: {
-    fontSize: 17,
-    fontWeight: '600',
-  },
   topButtons: {
     position: 'absolute',
     top: Platform.OS === 'ios' ? 60 : 60,
@@ -458,59 +376,5 @@ const styles = StyleSheet.create({
   },
   bottomLabel: {
     fontSize: 17,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 32,
-  },
-  modalContent: {
-    width: '100%',
-    maxWidth: 400,
-    borderRadius: 14,
-    padding: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  modalMessage: {
-    fontSize: 15,
-    lineHeight: 20,
-    marginBottom: 24,
-    textAlign: 'center',
-  },
-  modalButtons: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  modalButton: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  modalButtonCancel: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: '#007AFF',
-  },
-  modalButtonConfirm: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: '#FF3B30',
-  },
-  modalButtonText: {
-    fontSize: 17,
-    fontWeight: '600',
   },
 });
