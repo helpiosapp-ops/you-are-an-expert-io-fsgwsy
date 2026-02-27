@@ -31,28 +31,20 @@ export default function HomeScreen() {
   const [showClearConfirm, setShowClearConfirm] = useState<boolean>(false);
 
   useEffect(() => {
-    console.log('Loading saved hourly value and currency');
-    loadSavedData();
+    console.log('Loading saved currency preference');
+    loadSavedCurrency();
   }, []);
 
-  const loadSavedData = async () => {
+  const loadSavedCurrency = async () => {
     try {
-      const savedValue = await AsyncStorage.getItem(STORAGE_KEY);
       const savedCurrency = await AsyncStorage.getItem(CURRENCY_KEY);
-      
-      if (savedValue !== null) {
-        console.log('Loaded hourly value:', savedValue);
-        setHourlyValue(savedValue);
-        setInputValue(savedValue);
-        setIsSetup(true);
-      }
       
       if (savedCurrency !== null) {
         console.log('Loaded currency:', savedCurrency);
         setCurrency(savedCurrency);
       }
     } catch (error) {
-      console.log('Error loading saved data:', error);
+      console.log('Error loading saved currency:', error);
     }
   };
 
@@ -82,7 +74,6 @@ export default function HomeScreen() {
   const saveValue = async () => {
     console.log('User tapped Save - saving hourly value and adding to history:', inputValue);
     try {
-      await AsyncStorage.setItem(STORAGE_KEY, inputValue);
       await AsyncStorage.setItem(CURRENCY_KEY, currency);
       
       const hourly = parseFloat(inputValue);
@@ -102,6 +93,7 @@ export default function HomeScreen() {
     try {
       await AsyncStorage.removeItem(STORAGE_KEY);
       await AsyncStorage.removeItem(CURRENCY_KEY);
+      await AsyncStorage.removeItem(HISTORY_KEY);
       setHourlyValue('');
       setInputValue('');
       setCurrency('€');
@@ -117,7 +109,8 @@ export default function HomeScreen() {
     console.log('Home button tapped - returning to setup page');
     setIsSetup(false);
     setShowSettings(false);
-    setInputValue(hourlyValue);
+    setInputValue('');
+    setHourlyValue('');
   };
 
   const calculatePerMinute = (): string => {
@@ -267,7 +260,7 @@ export default function HomeScreen() {
                 Clear All Data?
               </Text>
               <Text style={[styles.modalMessage, { color: isDark ? '#98989D' : '#8E8E93' }]}>
-                This will reset the app and remove your hourly value and currency settings.
+                This will reset the app and remove all saved history.
               </Text>
               
               <View style={styles.modalButtons}>
