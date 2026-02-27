@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Platform } from 'react-native';
+import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Platform, Alert } from 'react-native';
 import { Stack } from 'expo-router';
 import { useTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -108,6 +108,7 @@ export default function HomeScreen() {
                 keyboardType="decimal-pad"
                 placeholder="0"
                 placeholderTextColor={isDark ? '#98989D' : '#8E8E93'}
+                autoFocus={!isSetup}
               />
             </View>
 
