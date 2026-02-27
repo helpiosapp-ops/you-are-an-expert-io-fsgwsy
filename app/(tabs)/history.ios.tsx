@@ -102,10 +102,6 @@ export default function HistoryScreen() {
   const emptyStateText = 'No saved results yet';
   const emptyStateSubtext = 'Your calculation history will appear here';
 
-  const gradientColors = isDark 
-    ? ['#667eea', '#764ba2'] 
-    : ['#f093fb', '#f5576c'];
-
   return (
     <>
       <Stack.Screen 
@@ -116,7 +112,7 @@ export default function HistoryScreen() {
           headerStyle: {
             backgroundColor: isDark ? '#0A0A0B' : '#FAFAFA',
           },
-          headerTintColor: isDark ? '#FFFFFF' : '#1A1A1C',
+          headerTintColor: isDark ? '#D4AF37' : '#1A1A1C',
         }} 
       />
       <View style={[styles.container, { backgroundColor: isDark ? '#0A0A0B' : '#FAFAFA' }]}>
@@ -124,13 +120,13 @@ export default function HistoryScreen() {
           <View style={styles.emptyState}>
             <View style={[
               styles.emptyIconContainer,
-              { backgroundColor: isDark ? 'rgba(102, 126, 234, 0.1)' : 'rgba(240, 147, 251, 0.1)' }
+              { backgroundColor: isDark ? 'rgba(212, 175, 55, 0.1)' : 'rgba(26, 26, 26, 0.1)' }
             ]}>
               <IconSymbol
                 ios_icon_name="clock"
                 android_material_icon_name="history"
                 size={64}
-                color={isDark ? '#667eea' : '#f093fb'}
+                color={isDark ? '#D4AF37' : '#1a1a1a'}
               />
             </View>
             <Text style={[styles.emptyStateText, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
@@ -178,7 +174,7 @@ export default function HistoryScreen() {
                           Cost per minute
                         </Text>
                         <View style={styles.resultValueContainer}>
-                          <Text style={[styles.resultCurrency, { color: isDark ? '#FFD700' : '#f5576c' }]}>
+                          <Text style={[styles.resultCurrency, { color: isDark ? '#D4AF37' : '#1a1a1a' }]}>
                             {currencySymbol}
                           </Text>
                           <Text style={[styles.resultValue, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>

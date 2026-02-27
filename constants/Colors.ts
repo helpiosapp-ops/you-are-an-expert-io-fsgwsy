@@ -22,22 +22,22 @@ export const appleRed = "#FF3B30";
 export const borderColor = "#A1A1AA80";
 export const appleGreen = "#34C759";
 
-// Premium color palette
+// Premium color palette - Sophisticated Black Theme
 export const premiumColors = {
-  // Gradients
-  gradientStart: '#667eea',
-  gradientEnd: '#764ba2',
-  gradientStartLight: '#f093fb',
-  gradientEndLight: '#f5576c',
+  // Gradients - Black to Dark Gray
+  gradientStart: '#000000',
+  gradientEnd: '#1a1a1a',
+  gradientStartLight: '#2a2a2a',
+  gradientEndLight: '#0a0a0a',
   
-  // Accent colors
-  gold: '#FFD700',
+  // Accent colors - Elegant metallics
+  gold: '#D4AF37',
   platinum: '#E5E4E2',
-  rose: '#FF6B9D',
+  silver: '#C0C0C0',
   
   // Sophisticated neutrals
-  charcoal: '#2C2C2E',
-  slate: '#48484A',
+  charcoal: '#1C1C1E',
+  slate: '#2C2C2E',
   pearl: '#F9F9FB',
   ivory: '#FAFAFA',
 };

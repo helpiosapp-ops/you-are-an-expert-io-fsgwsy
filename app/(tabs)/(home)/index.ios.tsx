@@ -107,8 +107,8 @@ export default function HomeScreen() {
   const hourlyDisplayValue = hourlyValue || '0';
 
   const gradientColors = isDark 
-    ? ['#667eea', '#764ba2'] 
-    : ['#f093fb', '#f5576c'];
+    ? ['#000000', '#1a1a1a'] 
+    : ['#2a2a2a', '#0a0a0a'];
 
   if (!isSetup) {
     return (
@@ -154,7 +154,7 @@ export default function HomeScreen() {
                     {
                       backgroundColor: isDark ? 'rgba(44, 44, 46, 0.6)' : 'rgba(242, 242, 247, 0.8)',
                       color: isDark ? '#FFFFFF' : '#1A1A1C',
-                      borderColor: isDark ? 'rgba(102, 126, 234, 0.3)' : 'rgba(240, 147, 251, 0.3)',
+                      borderColor: isDark ? 'rgba(212, 175, 55, 0.3)' : 'rgba(192, 192, 192, 0.3)',
                     }
                   ]}
                   value={inputValue}
@@ -181,12 +181,12 @@ export default function HomeScreen() {
                           styles.currencyButton,
                           {
                             backgroundColor: isSelected 
-                              ? (isDark ? '#667eea' : '#f093fb')
+                              ? (isDark ? '#000000' : '#1a1a1a')
                               : (isDark ? 'rgba(44, 44, 46, 0.6)' : 'rgba(242, 242, 247, 0.8)'),
                             borderColor: isSelected 
-                              ? (isDark ? '#764ba2' : '#f5576c')
-                              : (isDark ? 'rgba(102, 126, 234, 0.3)' : 'rgba(240, 147, 251, 0.3)'),
-                            shadowColor: isSelected ? (isDark ? '#667eea' : '#f093fb') : 'transparent',
+                              ? (isDark ? '#D4AF37' : '#C0C0C0')
+                              : (isDark ? 'rgba(212, 175, 55, 0.3)' : 'rgba(192, 192, 192, 0.3)'),
+                            shadowColor: isSelected ? (isDark ? '#D4AF37' : '#C0C0C0') : 'transparent',
                             shadowOffset: { width: 0, height: 4 },
                             shadowOpacity: isSelected ? 0.3 : 0,
                             shadowRadius: 8,
@@ -200,7 +200,7 @@ export default function HomeScreen() {
                       >
                         <Text style={[
                           styles.currencyText,
-                          { color: isSelected ? '#FFFFFF' : (isDark ? '#FFFFFF' : '#1A1A1C') }
+                          { color: isSelected ? (isDark ? '#D4AF37' : '#FFFFFF') : (isDark ? '#FFFFFF' : '#1A1A1C') }
                         ]}>
                           {curr}
                         </Text>
@@ -211,7 +211,7 @@ export default function HomeScreen() {
               </View>
 
               <LinearGradient
-                colors={isDark ? ['#667eea', '#764ba2'] : ['#f093fb', '#f5576c']}
+                colors={isDark ? ['#000000', '#1a1a1a'] : ['#1a1a1a', '#000000']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={[
@@ -265,7 +265,7 @@ export default function HomeScreen() {
                   ios_icon_name="house.fill"
                   android_material_icon_name="home"
                   size={22}
-                  color={isDark ? '#FFFFFF' : '#1A1A1C'}
+                  color={isDark ? '#D4AF37' : '#1A1A1C'}
                 />
               </TouchableOpacity>
 
@@ -285,7 +285,7 @@ export default function HomeScreen() {
                   ios_icon_name="clock.fill"
                   android_material_icon_name="history"
                   size={22}
-                  color={isDark ? '#FFFFFF' : '#1A1A1C'}
+                  color={isDark ? '#D4AF37' : '#1A1A1C'}
                 />
               </TouchableOpacity>
             </View>
@@ -303,7 +303,7 @@ export default function HomeScreen() {
               </Text>
               
               <View style={styles.valueContainer}>
-                <Text style={[styles.currencySymbol, { color: isDark ? '#FFD700' : '#f5576c' }]}>
+                <Text style={[styles.currencySymbol, { color: isDark ? '#D4AF37' : '#1a1a1a' }]}>
                   {currency}
                 </Text>
                 <Text style={[styles.largeValue, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
