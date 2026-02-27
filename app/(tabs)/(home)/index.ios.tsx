@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Alert } from 'react-native';
+import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Modal } from 'react-native';
 import { Stack } from 'expo-router';
 import { useTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -19,6 +19,7 @@ export default function HomeScreen() {
   const [isSetup, setIsSetup] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [inputValue, setInputValue] = useState<string>('');
+  const [showClearConfirm, setShowClearConfirm] = useState<boolean>(false);
 
   useEffect(() => {
     console.log('Loading saved hourly value and currency');
@@ -56,6 +57,22 @@ export default function HomeScreen() {
       setShowSettings(false);
     } catch (error) {
       console.log('Error saving value:', error);
+    }
+  };
+
+  const clearAllData = async () => {
+    console.log('Clearing all data');
+    try {
+      await AsyncStorage.removeItem(STORAGE_KEY);
+      await AsyncStorage.removeItem(CURRENCY_KEY);
+      setHourlyValue('');
+      setInputValue('');
+      setCurrency('€');
+      setIsSetup(false);
+      setShowSettings(false);
+      setShowClearConfirm(false);
+    } catch (error) {
+      console.log('Error clearing data:', error);
     }
   };
 
@@ -165,21 +182,79 @@ export default function HomeScreen() {
             </TouchableOpacity>
 
             {isSetup && (
-              <TouchableOpacity
-                style={styles.cancelButton}
-                onPress={() => {
-                  console.log('Settings cancelled');
-                  setShowSettings(false);
-                  setInputValue(hourlyValue);
-                }}
-              >
-                <Text style={[styles.cancelButtonText, { color: '#007AFF' }]}>
-                  Cancel
-                </Text>
-              </TouchableOpacity>
+              <>
+                <TouchableOpacity
+                  style={styles.cancelButton}
+                  onPress={() => {
+                    console.log('Settings cancelled');
+                    setShowSettings(false);
+                    setInputValue(hourlyValue);
+                  }}
+                >
+                  <Text style={[styles.cancelButtonText, { color: '#007AFF' }]}>
+                    Cancel
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.clearButton}
+                  onPress={() => {
+                    console.log('Clear data button tapped');
+                    setShowClearConfirm(true);
+                  }}
+                >
+                  <Text style={[styles.clearButtonText, { color: '#FF3B30' }]}>
+                    Clear All Data
+                  </Text>
+                </TouchableOpacity>
+              </>
             )}
           </View>
         </View>
+
+        <Modal
+          visible={showClearConfirm}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setShowClearConfirm(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalContent, { backgroundColor: isDark ? '#1C1C1E' : '#FFFFFF' }]}>
+              <Text style={[styles.modalTitle, { color: isDark ? '#FFFFFF' : '#000000' }]}>
+                Clear All Data?
+              </Text>
+              <Text style={[styles.modalMessage, { color: isDark ? '#98989D' : '#8E8E93' }]}>
+                This will reset the app and remove your hourly value and currency settings.
+              </Text>
+              
+              <View style={styles.modalButtons}>
+                <TouchableOpacity
+                  style={[styles.modalButton, styles.modalButtonCancel]}
+                  onPress={() => {
+                    console.log('Clear cancelled');
+                    setShowClearConfirm(false);
+                  }}
+                >
+                  <Text style={[styles.modalButtonText, { color: '#007AFF' }]}>
+                    Cancel
+                  </Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity
+                  style={[styles.modalButton, styles.modalButtonConfirm]}
+                  onPress={() => {
+                    console.log('Clear confirmed');
+                    clearAllData();
+                  }}
+                >
+                  <Text style={[styles.modalButtonText, { color: '#FF3B30' }]}>
+                    Clear
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
       </>
     );
   }
@@ -194,7 +269,12 @@ export default function HomeScreen() {
       />
       <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
         <TouchableOpacity
-          style={styles.settingsButton}
+          style={[
+            styles.settingsButton,
+            {
+              backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
+            }
+          ]}
           onPress={() => {
             console.log('Settings button tapped');
             setShowSettings(true);
@@ -203,7 +283,7 @@ export default function HomeScreen() {
           <IconSymbol
             ios_icon_name="gear"
             android_material_icon_name="settings"
-            size={24}
+            size={22}
             color={isDark ? '#FFFFFF' : '#000000'}
           />
         </TouchableOpacity>
@@ -302,12 +382,27 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '600',
   },
+  clearButton: {
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  clearButtonText: {
+    fontSize: 17,
+    fontWeight: '600',
+  },
   settingsButton: {
     position: 'absolute',
     top: 60,
     right: 20,
-    padding: 8,
+    padding: 12,
+    borderRadius: 20,
     zIndex: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   mainContent: {
     flex: 1,
@@ -326,5 +421,59 @@ const styles = StyleSheet.create({
   },
   bottomLabel: {
     fontSize: 17,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+  },
+  modalContent: {
+    width: '100%',
+    maxWidth: 400,
+    borderRadius: 14,
+    padding: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  modalMessage: {
+    fontSize: 15,
+    lineHeight: 20,
+    marginBottom: 24,
+    textAlign: 'center',
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  modalButtonCancel: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#007AFF',
+  },
+  modalButtonConfirm: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#FF3B30',
+  },
+  modalButtonText: {
+    fontSize: 17,
+    fontWeight: '600',
   },
 });
