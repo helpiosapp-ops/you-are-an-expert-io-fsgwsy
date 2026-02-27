@@ -114,9 +114,9 @@ export default function HomeScreen() {
   };
 
   const handleHomePress = () => {
-    console.log('Home button tapped - navigating to home');
+    console.log('Home button tapped - closing settings and returning to main view');
     setShowSettings(false);
-    router.push('/(tabs)/(home)');
+    setInputValue(hourlyValue);
   };
 
   const calculatePerMinute = (): string => {
@@ -140,6 +140,27 @@ export default function HomeScreen() {
           }} 
         />
         <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
+          {isSetup && (
+            <View style={styles.topButtons}>
+              <TouchableOpacity
+                style={[
+                  styles.iconButton,
+                  {
+                    backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
+                  }
+                ]}
+                onPress={handleHomePress}
+              >
+                <IconSymbol
+                  ios_icon_name="house.fill"
+                  android_material_icon_name="home"
+                  size={22}
+                  color={isDark ? '#FFFFFF' : '#000000'}
+                />
+              </TouchableOpacity>
+            </View>
+          )}
+
           <View style={styles.setupContent}>
             <Text style={[styles.setupTitle, { color: isDark ? '#FFFFFF' : '#000000' }]}>
               {isSetup ? 'Settings' : 'Setup'}
@@ -310,24 +331,7 @@ export default function HomeScreen() {
       />
       <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
         <View style={styles.topButtons}>
-          <TouchableOpacity
-            style={[
-              styles.iconButton,
-              {
-                backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
-              }
-            ]}
-            onPress={handleHomePress}
-          >
-            <IconSymbol
-              ios_icon_name="house.fill"
-              android_material_icon_name="home"
-              size={22}
-              color={isDark ? '#FFFFFF' : '#000000'}
-            />
-          </TouchableOpacity>
-
-          <View style={styles.topButtonsRight}>
+          <View style={styles.topButtonsLeft}>
             <TouchableOpacity
               style={[
                 styles.iconButton,
@@ -347,7 +351,9 @@ export default function HomeScreen() {
                 color={isDark ? '#FFFFFF' : '#000000'}
               />
             </TouchableOpacity>
+          </View>
 
+          <View style={styles.topButtonsRight}>
             <TouchableOpacity
               style={[
                 styles.iconButton,
@@ -482,6 +488,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     zIndex: 10,
+  },
+  topButtonsLeft: {
+    flexDirection: 'row',
+    gap: 12,
   },
   topButtonsRight: {
     flexDirection: 'row',
