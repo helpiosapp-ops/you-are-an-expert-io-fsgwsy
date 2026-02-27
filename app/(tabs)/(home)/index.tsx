@@ -1,28 +1,17 @@
 
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Platform, Keyboard, Pressable } from 'react-native';
-import { Stack, useRouter } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { IconSymbol } from '@/components/IconSymbol';
 import { LinearGradient } from 'expo-linear-gradient';
 
-const STORAGE_KEY = '@minute_cost_hourly_value';
 const CURRENCY_KEY = '@minute_cost_currency';
-const HISTORY_KEY = '@minute_cost_history';
-
-interface HistoryEntry {
-  hourlyValue: string;
-  currency: string;
-  perMinute: string;
-  timestamp: number;
-}
 
 export default function HomeScreen() {
   const { colors } = useTheme();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
-  const router = useRouter();
 
   const [hourlyValue, setHourlyValue] = useState<string>('');
   const [currency, setCurrency] = useState<string>('€');
@@ -34,15 +23,6 @@ export default function HomeScreen() {
     loadSavedCurrency();
   }, []);
 
-  useEffect(() => {
-    if (isSetup && hourlyValue) {
-      console.log('Automatically saving result to history');
-      const hourly = parseFloat(hourlyValue);
-      const perMin = (hourly / 60).toFixed(2);
-      saveToHistory(hourlyValue, currency, perMin);
-    }
-  }, [isSetup, hourlyValue, currency]);
-
   const loadSavedCurrency = async () => {
     try {
       const savedCurrency = await AsyncStorage.getItem(CURRENCY_KEY);
@@ -53,29 +33,6 @@ export default function HomeScreen() {
       }
     } catch (error) {
       console.log('Error loading saved currency:', error);
-    }
-  };
-
-  const saveToHistory = async (hourly: string, curr: string, perMin: string) => {
-    try {
-      const historyJson = await AsyncStorage.getItem(HISTORY_KEY);
-      const history: HistoryEntry[] = historyJson ? JSON.parse(historyJson) : [];
-      
-      const newEntry: HistoryEntry = {
-        hourlyValue: hourly,
-        currency: curr,
-        perMinute: perMin,
-        timestamp: Date.now(),
-      };
-      
-      history.unshift(newEntry);
-      
-      const limitedHistory = history.slice(0, 50);
-      
-      await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(limitedHistory));
-      console.log('Saved to history automatically:', newEntry);
-    } catch (error) {
-      console.log('Error saving to history:', error);
     }
   };
 
@@ -93,11 +50,13 @@ export default function HomeScreen() {
       
       setHourlyValue(inputValue);
       setIsSetup(true);
+      Keyboard.dismiss();
       console.log('Setup completed successfully');
     } catch (error) {
       console.log('Error saving value:', error);
       setHourlyValue(inputValue);
       setIsSetup(true);
+      Keyboard.dismiss();
       console.log('Proceeding with setup despite storage error');
     }
   };
@@ -259,15 +218,15 @@ export default function HomeScreen() {
           headerShown: false,
         }} 
       />
-      <LinearGradient
-        colors={gradientColors}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.gradientBackground}
-      >
-        <View style={styles.container}>
-          <View style={styles.topButtons}>
-            <View style={styles.topButtonsLeft}>
+      <Pressable onPress={Keyboard.dismiss} style={{ flex: 1 }}>
+        <LinearGradient
+          colors={gradientColors}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.gradientBackground}
+        >
+          <View style={styles.container}>
+            <View style={styles.topButtons}>
               <TouchableOpacity
                 style={[
                   styles.iconButton,
@@ -277,72 +236,49 @@ export default function HomeScreen() {
                 ]}
                 onPress={handleHomePress}
               >
-                <IconSymbol
-                  ios_icon_name="house.fill"
-                  android_material_icon_name="home"
-                  size={22}
-                  color={isDark ? '#D4AF37' : '#1A1A1C'}
-                />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[
-                  styles.iconButton,
-                  {
-                    backgroundColor: isDark ? 'rgba(28, 28, 30, 0.8)' : 'rgba(255, 255, 255, 0.9)',
-                  }
-                ]}
-                onPress={() => {
-                  console.log('History button tapped');
-                  router.push('/(tabs)/history');
-                }}
-              >
-                <IconSymbol
-                  ios_icon_name="clock.fill"
-                  android_material_icon_name="history"
-                  size={22}
-                  color={isDark ? '#D4AF37' : '#1A1A1C'}
-                />
+                <Text style={[styles.iconText, { color: isDark ? '#D4AF37' : '#1A1A1C' }]}>
+                  ←
+                </Text>
               </TouchableOpacity>
             </View>
-          </View>
 
-          <View style={styles.mainContent}>
-            <View style={[
-              styles.resultCard,
-              {
-                backgroundColor: isDark ? 'rgba(28, 28, 30, 0.95)' : 'rgba(255, 255, 255, 0.95)',
-              }
-            ]}>
-              <Text style={[styles.topLabel, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
-                Cost per minute
-              </Text>
-              
-              <View style={styles.valueContainer}>
-                <Text style={[styles.currencySymbol, { color: isDark ? '#D4AF37' : '#1a1a1a' }]}>
-                  {currency}
+            <View style={styles.mainContent}>
+              <View style={[
+                styles.resultCard,
+                {
+                  backgroundColor: isDark ? 'rgba(28, 28, 30, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+                }
+              ]}>
+                <Text style={[styles.topLabel, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
+                  Cost per minute
                 </Text>
-                <Text style={[styles.largeValue, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
-                  {perMinuteValue}
+                
+                <View style={styles.valueContainer}>
+                  <Text style={[styles.currencySymbol, { color: isDark ? '#D4AF37' : '#1a1a1a' }]}>
+                    {currency}
+                  </Text>
+                  <Text style={[styles.largeValue, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
+                    {perMinuteValue}
+                  </Text>
+                </View>
+                
+                <View style={styles.divider} />
+                
+                <Text style={[styles.bottomLabel, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
+                  Based on
+                </Text>
+                <Text style={[styles.hourlyValue, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
+                  {currency}
+                  {hourlyDisplayValue}
+                </Text>
+                <Text style={[styles.perHourText, { color: isDark ? '#6B6B70' : '#A0A0A5' }]}>
+                  per hour
                 </Text>
               </View>
-              
-              <View style={styles.divider} />
-              
-              <Text style={[styles.bottomLabel, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
-                Based on
-              </Text>
-              <Text style={[styles.hourlyValue, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
-                {currency}
-                {hourlyDisplayValue}
-              </Text>
-              <Text style={[styles.perHourText, { color: isDark ? '#6B6B70' : '#A0A0A5' }]}>
-                per hour
-              </Text>
             </View>
           </View>
-        </View>
-      </LinearGradient>
+        </LinearGradient>
+      </Pressable>
     </>
   );
 }
@@ -452,15 +388,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: Platform.OS === 'ios' ? 60 : 60,
     left: 20,
-    right: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     zIndex: 10,
-  },
-  topButtonsLeft: {
-    flexDirection: 'row',
-    gap: 12,
   },
   iconButton: {
     padding: 14,
@@ -470,6 +398,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 12,
     elevation: 4,
+    width: 50,
+    height: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconText: {
+    fontSize: 24,
+    fontWeight: '700',
   },
   mainContent: {
     flex: 1,

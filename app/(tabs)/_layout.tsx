@@ -10,8 +10,7 @@ export default function TabLayout() {
         animation: 'default',
       }}
     >
-      <Stack.Screen key="home" name="(home)" />
-      <Stack.Screen key="history" name="history" />
+      <Stack.Screen name="(home)" />
     </Stack>
   );
 }
