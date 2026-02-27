@@ -26,7 +26,6 @@ export default function HomeScreen() {
   const [hourlyValue, setHourlyValue] = useState<string>('');
   const [currency, setCurrency] = useState<string>('€');
   const [isSetup, setIsSetup] = useState<boolean>(false);
-  const [showSettings, setShowSettings] = useState<boolean>(false);
   const [inputValue, setInputValue] = useState<string>('');
   const [showClearConfirm, setShowClearConfirm] = useState<boolean>(false);
 
@@ -82,7 +81,6 @@ export default function HomeScreen() {
       
       setHourlyValue(inputValue);
       setIsSetup(true);
-      setShowSettings(false);
     } catch (error) {
       console.log('Error saving value:', error);
     }
@@ -98,7 +96,6 @@ export default function HomeScreen() {
       setInputValue('');
       setCurrency('€');
       setIsSetup(false);
-      setShowSettings(false);
       setShowClearConfirm(false);
     } catch (error) {
       console.log('Error clearing data:', error);
@@ -108,7 +105,6 @@ export default function HomeScreen() {
   const handleHomePress = () => {
     console.log('Home button tapped - returning to setup page');
     setIsSetup(false);
-    setShowSettings(false);
     setInputValue('');
     setHourlyValue('');
   };
@@ -125,7 +121,7 @@ export default function HomeScreen() {
   const perMinuteValue = calculatePerMinute();
   const hourlyDisplayValue = hourlyValue || '0';
 
-  if (!isSetup || showSettings) {
+  if (!isSetup) {
     return (
       <>
         <Stack.Screen 
@@ -136,7 +132,7 @@ export default function HomeScreen() {
         <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
           <View style={styles.setupContent}>
             <Text style={[styles.setupTitle, { color: isDark ? '#FFFFFF' : '#000000' }]}>
-              {isSetup ? 'Settings' : 'Setup'}
+              Setup
             </Text>
             
             <View style={styles.inputSection}>
@@ -161,7 +157,7 @@ export default function HomeScreen() {
                 keyboardType="decimal-pad"
                 placeholder="0"
                 placeholderTextColor={isDark ? '#98989D' : '#8E8E93'}
-                autoFocus={!isSetup}
+                autoFocus={true}
               />
             </View>
 
@@ -213,38 +209,21 @@ export default function HomeScreen() {
               disabled={inputValue.trim() === ''}
             >
               <Text style={styles.saveButtonText}>
-                {isSetup ? 'Save' : 'Continue'}
+                Continue
               </Text>
             </TouchableOpacity>
 
-            {isSetup && (
-              <>
-                <TouchableOpacity
-                  style={styles.cancelButton}
-                  onPress={() => {
-                    console.log('Settings cancelled');
-                    setShowSettings(false);
-                    setInputValue(hourlyValue);
-                  }}
-                >
-                  <Text style={[styles.cancelButtonText, { color: '#007AFF' }]}>
-                    Cancel
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.clearButton}
-                  onPress={() => {
-                    console.log('Clear data button tapped');
-                    setShowClearConfirm(true);
-                  }}
-                >
-                  <Text style={[styles.clearButtonText, { color: '#FF3B30' }]}>
-                    Clear All Data
-                  </Text>
-                </TouchableOpacity>
-              </>
-            )}
+            <TouchableOpacity
+              style={styles.clearButton}
+              onPress={() => {
+                console.log('Clear data button tapped');
+                setShowClearConfirm(true);
+              }}
+            >
+              <Text style={[styles.clearButtonText, { color: '#FF3B30' }]}>
+                Clear All Data
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -342,28 +321,6 @@ export default function HomeScreen() {
               />
             </TouchableOpacity>
           </View>
-
-          <View style={styles.topButtonsRight}>
-            <TouchableOpacity
-              style={[
-                styles.iconButton,
-                {
-                  backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
-                }
-              ]}
-              onPress={() => {
-                console.log('Settings button tapped');
-                setShowSettings(true);
-              }}
-            >
-              <IconSymbol
-                ios_icon_name="gear"
-                android_material_icon_name="settings"
-                size={22}
-                color={isDark ? '#FFFFFF' : '#000000'}
-              />
-            </TouchableOpacity>
-          </View>
         </View>
 
         <View style={styles.mainContent}>
@@ -451,15 +408,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '600',
   },
-  cancelButton: {
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  cancelButtonText: {
-    fontSize: 17,
-    fontWeight: '600',
-  },
   clearButton: {
     paddingVertical: 16,
     alignItems: 'center',
@@ -480,10 +428,6 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   topButtonsLeft: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  topButtonsRight: {
     flexDirection: 'row',
     gap: 12,
   },
