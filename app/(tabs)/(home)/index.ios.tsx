@@ -1,18 +1,27 @@
 
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Modal } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { IconSymbol } from '@/components/IconSymbol';
 
 const STORAGE_KEY = '@minute_cost_hourly_value';
 const CURRENCY_KEY = '@minute_cost_currency';
+const HISTORY_KEY = '@minute_cost_history';
+
+interface HistoryEntry {
+  hourlyValue: string;
+  currency: string;
+  perMinute: string;
+  timestamp: number;
+}
 
 export default function HomeScreen() {
   const { colors } = useTheme();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const router = useRouter();
 
   const [hourlyValue, setHourlyValue] = useState<string>('');
   const [currency, setCurrency] = useState<string>('€');
@@ -47,11 +56,39 @@ export default function HomeScreen() {
     }
   };
 
+  const saveToHistory = async (hourly: string, curr: string, perMin: string) => {
+    try {
+      const historyJson = await AsyncStorage.getItem(HISTORY_KEY);
+      const history: HistoryEntry[] = historyJson ? JSON.parse(historyJson) : [];
+      
+      const newEntry: HistoryEntry = {
+        hourlyValue: hourly,
+        currency: curr,
+        perMinute: perMin,
+        timestamp: Date.now(),
+      };
+      
+      history.unshift(newEntry);
+      
+      const limitedHistory = history.slice(0, 50);
+      
+      await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(limitedHistory));
+      console.log('Saved to history:', newEntry);
+    } catch (error) {
+      console.log('Error saving to history:', error);
+    }
+  };
+
   const saveValue = async () => {
     console.log('Saving hourly value:', inputValue);
     try {
       await AsyncStorage.setItem(STORAGE_KEY, inputValue);
       await AsyncStorage.setItem(CURRENCY_KEY, currency);
+      
+      const hourly = parseFloat(inputValue);
+      const perMin = (hourly / 60).toFixed(2);
+      await saveToHistory(inputValue, currency, perMin);
+      
       setHourlyValue(inputValue);
       setIsSetup(true);
       setShowSettings(false);
@@ -88,7 +125,6 @@ export default function HomeScreen() {
   const perMinuteValue = calculatePerMinute();
   const hourlyDisplayValue = hourlyValue || '0';
 
-  // Setup screen
   if (!isSetup || showSettings) {
     return (
       <>
@@ -259,7 +295,6 @@ export default function HomeScreen() {
     );
   }
 
-  // Main screen
   return (
     <>
       <Stack.Screen 
@@ -268,25 +303,69 @@ export default function HomeScreen() {
         }} 
       />
       <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
-        <TouchableOpacity
-          style={[
-            styles.settingsButton,
-            {
-              backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
-            }
-          ]}
-          onPress={() => {
-            console.log('Settings button tapped');
-            setShowSettings(true);
-          }}
-        >
-          <IconSymbol
-            ios_icon_name="gear"
-            android_material_icon_name="settings"
-            size={22}
-            color={isDark ? '#FFFFFF' : '#000000'}
-          />
-        </TouchableOpacity>
+        <View style={styles.topButtons}>
+          <TouchableOpacity
+            style={[
+              styles.iconButton,
+              {
+                backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
+              }
+            ]}
+            onPress={() => {
+              console.log('Home button tapped');
+              setShowSettings(false);
+            }}
+          >
+            <IconSymbol
+              ios_icon_name="house.fill"
+              android_material_icon_name="home"
+              size={22}
+              color={isDark ? '#FFFFFF' : '#000000'}
+            />
+          </TouchableOpacity>
+
+          <View style={styles.topButtonsRight}>
+            <TouchableOpacity
+              style={[
+                styles.iconButton,
+                {
+                  backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
+                }
+              ]}
+              onPress={() => {
+                console.log('History button tapped');
+                router.push('/(tabs)/history');
+              }}
+            >
+              <IconSymbol
+                ios_icon_name="clock.fill"
+                android_material_icon_name="history"
+                size={22}
+                color={isDark ? '#FFFFFF' : '#000000'}
+              />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.iconButton,
+                {
+                  backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
+                }
+              ]}
+              onPress={() => {
+                console.log('Settings button tapped');
+                setShowSettings(true);
+              }}
+            >
+              <IconSymbol
+                ios_icon_name="gear"
+                android_material_icon_name="settings"
+                size={22}
+                color={isDark ? '#FFFFFF' : '#000000'}
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
 
         <View style={styles.mainContent}>
           <Text style={[styles.topLabel, { color: isDark ? '#98989D' : '#8E8E93' }]}>
@@ -391,13 +470,23 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '600',
   },
-  settingsButton: {
+  topButtons: {
     position: 'absolute',
     top: 60,
+    left: 20,
     right: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    zIndex: 10,
+  },
+  topButtonsRight: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  iconButton: {
     padding: 12,
     borderRadius: 20,
-    zIndex: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,

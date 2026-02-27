@@ -3,15 +3,15 @@ import React from 'react';
 import { Stack } from 'expo-router';
 
 export default function TabLayout() {
-  // Single screen app - no tabs needed
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        animation: 'none',
+        animation: 'default',
       }}
     >
       <Stack.Screen key="home" name="(home)" />
+      <Stack.Screen key="history" name="history" />
     </Stack>
   );
 }
