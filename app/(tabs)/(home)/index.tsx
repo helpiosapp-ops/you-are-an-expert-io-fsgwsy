@@ -34,6 +34,15 @@ export default function HomeScreen() {
     loadSavedCurrency();
   }, []);
 
+  useEffect(() => {
+    if (isSetup && hourlyValue) {
+      console.log('Automatically saving result to history');
+      const hourly = parseFloat(hourlyValue);
+      const perMin = (hourly / 60).toFixed(2);
+      saveToHistory(hourlyValue, currency, perMin);
+    }
+  }, [isSetup, hourlyValue, currency]);
+
   const loadSavedCurrency = async () => {
     try {
       const savedCurrency = await AsyncStorage.getItem(CURRENCY_KEY);
@@ -64,14 +73,14 @@ export default function HomeScreen() {
       const limitedHistory = history.slice(0, 50);
       
       await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(limitedHistory));
-      console.log('Saved to history successfully:', newEntry);
+      console.log('Saved to history automatically:', newEntry);
     } catch (error) {
       console.log('Error saving to history:', error);
     }
   };
 
   const saveValue = async () => {
-    console.log('User tapped Save - saving hourly value and adding to history:', inputValue);
+    console.log('User tapped Continue - saving hourly value:', inputValue);
     
     if (!inputValue || inputValue.trim() === '') {
       console.log('Input value is empty, not saving');
@@ -81,10 +90,6 @@ export default function HomeScreen() {
     try {
       await AsyncStorage.setItem(CURRENCY_KEY, currency);
       console.log('Currency saved successfully');
-      
-      const hourly = parseFloat(inputValue);
-      const perMin = (hourly / 60).toFixed(2);
-      await saveToHistory(inputValue, currency, perMin);
       
       setHourlyValue(inputValue);
       setIsSetup(true);
