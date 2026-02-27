@@ -1,10 +1,12 @@
 
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme } from 'react-native';
+import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Platform } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { IconSymbol } from '@/components/IconSymbol';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 
 const STORAGE_KEY = '@minute_cost_hourly_value';
 const CURRENCY_KEY = '@minute_cost_currency';
@@ -104,6 +106,10 @@ export default function HomeScreen() {
   const perMinuteValue = calculatePerMinute();
   const hourlyDisplayValue = hourlyValue || '0';
 
+  const gradientColors = isDark 
+    ? ['#667eea', '#764ba2'] 
+    : ['#f093fb', '#f5576c'];
+
   if (!isSetup) {
     return (
       <>
@@ -112,91 +118,120 @@ export default function HomeScreen() {
             headerShown: false,
           }} 
         />
-        <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
-          <View style={styles.setupContent}>
-            <Text style={[styles.setupTitle, { color: isDark ? '#FFFFFF' : '#000000' }]}>
-              Setup
-            </Text>
+        <LinearGradient
+          colors={gradientColors}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.gradientBackground}
+        >
+          <View style={styles.setupContainer}>
+            <View style={styles.setupHeader}>
+              <Text style={styles.setupTitle}>
+                Minute Cost
+              </Text>
+              <Text style={styles.setupSubtitle}>
+                Understand the value of your time
+              </Text>
+            </View>
             
-            <View style={styles.inputSection}>
-              <Text style={[styles.label, { color: isDark ? '#FFFFFF' : '#000000' }]}>
-                Hourly value
-              </Text>
-              <Text style={[styles.helperText, { color: isDark ? '#98989D' : '#8E8E93' }]}>
-                Enter how much one hour of your time is worth to you.
-              </Text>
-              
-              <TextInput
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
-                    color: isDark ? '#FFFFFF' : '#000000',
-                    borderColor: isDark ? '#38383A' : '#C6C6C8',
-                  }
-                ]}
-                value={inputValue}
-                onChangeText={setInputValue}
-                keyboardType="decimal-pad"
-                placeholder="0"
-                placeholderTextColor={isDark ? '#98989D' : '#8E8E93'}
-                autoFocus={true}
-              />
-            </View>
-
-            <View style={styles.inputSection}>
-              <Text style={[styles.label, { color: isDark ? '#FFFFFF' : '#000000' }]}>
-                Currency
-              </Text>
-              
-              <View style={styles.currencyRow}>
-                {['€', '$', '£', '¥'].map((curr) => {
-                  const isSelected = currency === curr;
-                  return (
-                    <TouchableOpacity
-                      key={curr}
-                      style={[
-                        styles.currencyButton,
-                        {
-                          backgroundColor: isSelected 
-                            ? '#007AFF' 
-                            : (isDark ? '#1C1C1E' : '#F2F2F7'),
-                          borderColor: isSelected 
-                            ? '#007AFF' 
-                            : (isDark ? '#38383A' : '#C6C6C8'),
-                        }
-                      ]}
-                      onPress={() => {
-                        console.log('Currency selected:', curr);
-                        setCurrency(curr);
-                      }}
-                    >
-                      <Text style={[
-                        styles.currencyText,
-                        { color: isSelected ? '#FFFFFF' : (isDark ? '#FFFFFF' : '#000000') }
-                      ]}>
-                        {curr}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
+            <View style={[
+              styles.setupCard,
+              {
+                backgroundColor: isDark ? 'rgba(28, 28, 30, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+              }
+            ]}>
+              <View style={styles.inputSection}>
+                <Text style={[styles.label, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
+                  Hourly value
+                </Text>
+                <Text style={[styles.helperText, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
+                  Enter how much one hour of your time is worth to you.
+                </Text>
+                
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: isDark ? 'rgba(44, 44, 46, 0.6)' : 'rgba(242, 242, 247, 0.8)',
+                      color: isDark ? '#FFFFFF' : '#1A1A1C',
+                      borderColor: isDark ? 'rgba(102, 126, 234, 0.3)' : 'rgba(240, 147, 251, 0.3)',
+                    }
+                  ]}
+                  value={inputValue}
+                  onChangeText={setInputValue}
+                  keyboardType="decimal-pad"
+                  placeholder="0"
+                  placeholderTextColor={isDark ? '#6B6B70' : '#A0A0A5'}
+                  autoFocus={true}
+                />
               </View>
-            </View>
 
-            <TouchableOpacity
-              style={[
-                styles.saveButton,
-                { opacity: inputValue.trim() === '' ? 0.5 : 1 }
-              ]}
-              onPress={saveValue}
-              disabled={inputValue.trim() === ''}
-            >
-              <Text style={styles.saveButtonText}>
-                Continue
-              </Text>
-            </TouchableOpacity>
+              <View style={styles.inputSection}>
+                <Text style={[styles.label, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
+                  Currency
+                </Text>
+                
+                <View style={styles.currencyRow}>
+                  {['€', '$', '£', '¥'].map((curr) => {
+                    const isSelected = currency === curr;
+                    return (
+                      <TouchableOpacity
+                        key={curr}
+                        style={[
+                          styles.currencyButton,
+                          {
+                            backgroundColor: isSelected 
+                              ? (isDark ? '#667eea' : '#f093fb')
+                              : (isDark ? 'rgba(44, 44, 46, 0.6)' : 'rgba(242, 242, 247, 0.8)'),
+                            borderColor: isSelected 
+                              ? (isDark ? '#764ba2' : '#f5576c')
+                              : (isDark ? 'rgba(102, 126, 234, 0.3)' : 'rgba(240, 147, 251, 0.3)'),
+                            shadowColor: isSelected ? (isDark ? '#667eea' : '#f093fb') : 'transparent',
+                            shadowOffset: { width: 0, height: 4 },
+                            shadowOpacity: isSelected ? 0.3 : 0,
+                            shadowRadius: 8,
+                            elevation: isSelected ? 4 : 0,
+                          }
+                        ]}
+                        onPress={() => {
+                          console.log('Currency selected:', curr);
+                          setCurrency(curr);
+                        }}
+                      >
+                        <Text style={[
+                          styles.currencyText,
+                          { color: isSelected ? '#FFFFFF' : (isDark ? '#FFFFFF' : '#1A1A1C') }
+                        ]}>
+                          {curr}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <LinearGradient
+                colors={isDark ? ['#667eea', '#764ba2'] : ['#f093fb', '#f5576c']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={[
+                  styles.saveButton,
+                  { opacity: inputValue.trim() === '' ? 0.5 : 1 }
+                ]}
+              >
+                <TouchableOpacity
+                  style={styles.saveButtonInner}
+                  onPress={saveValue}
+                  disabled={inputValue.trim() === ''}
+                >
+                  <Text style={styles.saveButtonText}>
+                    Continue
+                  </Text>
+                </TouchableOpacity>
+              </LinearGradient>
+            </View>
           </View>
-        </View>
+        </LinearGradient>
       </>
     );
   }
@@ -208,105 +243,160 @@ export default function HomeScreen() {
           headerShown: false,
         }} 
       />
-      <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
-        <View style={styles.topButtons}>
-          <View style={styles.topButtonsLeft}>
-            <TouchableOpacity
-              style={[
-                styles.iconButton,
-                {
-                  backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
-                }
-              ]}
-              onPress={handleHomePress}
-            >
-              <IconSymbol
-                ios_icon_name="house.fill"
-                android_material_icon_name="home"
-                size={22}
-                color={isDark ? '#FFFFFF' : '#000000'}
-              />
-            </TouchableOpacity>
+      <LinearGradient
+        colors={gradientColors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.gradientBackground}
+      >
+        <View style={styles.container}>
+          <View style={styles.topButtons}>
+            <View style={styles.topButtonsLeft}>
+              <TouchableOpacity
+                style={[
+                  styles.iconButton,
+                  {
+                    backgroundColor: isDark ? 'rgba(28, 28, 30, 0.8)' : 'rgba(255, 255, 255, 0.9)',
+                  }
+                ]}
+                onPress={handleHomePress}
+              >
+                <IconSymbol
+                  ios_icon_name="house.fill"
+                  android_material_icon_name="home"
+                  size={22}
+                  color={isDark ? '#FFFFFF' : '#1A1A1C'}
+                />
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[
-                styles.iconButton,
-                {
-                  backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
-                }
-              ]}
-              onPress={() => {
-                console.log('History button tapped');
-                router.push('/(tabs)/history');
-              }}
-            >
-              <IconSymbol
-                ios_icon_name="clock.fill"
-                android_material_icon_name="history"
-                size={22}
-                color={isDark ? '#FFFFFF' : '#000000'}
-              />
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.iconButton,
+                  {
+                    backgroundColor: isDark ? 'rgba(28, 28, 30, 0.8)' : 'rgba(255, 255, 255, 0.9)',
+                  }
+                ]}
+                onPress={() => {
+                  console.log('History button tapped');
+                  router.push('/(tabs)/history');
+                }}
+              >
+                <IconSymbol
+                  ios_icon_name="clock.fill"
+                  android_material_icon_name="history"
+                  size={22}
+                  color={isDark ? '#FFFFFF' : '#1A1A1C'}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.mainContent}>
+            <View style={[
+              styles.resultCard,
+              {
+                backgroundColor: isDark ? 'rgba(28, 28, 30, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+              }
+            ]}>
+              <Text style={[styles.topLabel, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
+                Cost per minute
+              </Text>
+              
+              <View style={styles.valueContainer}>
+                <Text style={[styles.currencySymbol, { color: isDark ? '#FFD700' : '#f5576c' }]}>
+                  {currency}
+                </Text>
+                <Text style={[styles.largeValue, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
+                  {perMinuteValue}
+                </Text>
+              </View>
+              
+              <View style={styles.divider} />
+              
+              <Text style={[styles.bottomLabel, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
+                Based on
+              </Text>
+              <Text style={[styles.hourlyValue, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
+                {currency}
+                {hourlyDisplayValue}
+              </Text>
+              <Text style={[styles.perHourText, { color: isDark ? '#6B6B70' : '#A0A0A5' }]}>
+                per hour
+              </Text>
+            </View>
           </View>
         </View>
-
-        <View style={styles.mainContent}>
-          <Text style={[styles.topLabel, { color: isDark ? '#98989D' : '#8E8E93' }]}>
-            Cost per minute
-          </Text>
-          
-          <Text style={[styles.largeValue, { color: isDark ? '#FFFFFF' : '#000000' }]}>
-            {currency}
-            {perMinuteValue}
-          </Text>
-          
-          <Text style={[styles.bottomLabel, { color: isDark ? '#98989D' : '#8E8E93' }]}>
-            Based on {currency}
-            {hourlyDisplayValue} per hour
-          </Text>
-        </View>
-      </View>
+      </LinearGradient>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  gradientBackground: {
+    flex: 1,
+    paddingTop: Platform.OS === 'android' ? 48 : 0,
+  },
   container: {
     flex: 1,
   },
-  setupContent: {
+  setupContainer: {
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: 24,
+  },
+  setupHeader: {
+    alignItems: 'center',
+    marginBottom: 48,
+  },
+  setupTitle: {
+    fontSize: 42,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    marginBottom: 8,
+    textAlign: 'center',
+    letterSpacing: -1,
+  },
+  setupSubtitle: {
+    fontSize: 17,
+    fontWeight: '500',
+    color: 'rgba(255, 255, 255, 0.9)',
+    textAlign: 'center',
+  },
+  setupCard: {
+    borderRadius: 24,
+    padding: 32,
     maxWidth: 500,
     width: '100%',
     alignSelf: 'center',
-  },
-  setupTitle: {
-    fontSize: 34,
-    fontWeight: '700',
-    marginBottom: 40,
-    textAlign: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 24,
+    elevation: 8,
   },
   inputSection: {
-    marginBottom: 32,
+    marginBottom: 28,
   },
   label: {
-    fontSize: 17,
-    fontWeight: '600',
+    fontSize: 18,
+    fontWeight: '700',
     marginBottom: 8,
+    letterSpacing: -0.3,
   },
   helperText: {
     fontSize: 15,
-    marginBottom: 12,
-    lineHeight: 20,
+    marginBottom: 16,
+    lineHeight: 22,
+    fontWeight: '400',
   },
   input: {
-    fontSize: 17,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 10,
-    borderWidth: 1,
+    fontSize: 28,
+    fontWeight: '600',
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    borderRadius: 16,
+    borderWidth: 2,
+    textAlign: 'center',
   },
   currencyRow: {
     flexDirection: 'row',
@@ -314,30 +404,37 @@ const styles = StyleSheet.create({
   },
   currencyButton: {
     flex: 1,
-    paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: 1,
+    paddingVertical: 16,
+    borderRadius: 16,
+    borderWidth: 2,
     alignItems: 'center',
   },
   currencyText: {
-    fontSize: 20,
-    fontWeight: '600',
+    fontSize: 24,
+    fontWeight: '700',
   },
   saveButton: {
-    backgroundColor: '#007AFF',
-    paddingVertical: 16,
-    borderRadius: 10,
+    borderRadius: 16,
+    marginTop: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  saveButtonInner: {
+    paddingVertical: 18,
     alignItems: 'center',
-    marginTop: 8,
   },
   saveButtonText: {
     color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '600',
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   topButtons: {
     position: 'absolute',
-    top: 60,
+    top: Platform.OS === 'ios' ? 60 : 60,
     left: 20,
     right: 20,
     flexDirection: 'row',
@@ -350,30 +447,74 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   iconButton: {
-    padding: 12,
-    borderRadius: 20,
+    padding: 14,
+    borderRadius: 16,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 4,
   },
   mainContent: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: 24,
+  },
+  resultCard: {
+    borderRadius: 32,
+    padding: 40,
+    alignItems: 'center',
+    maxWidth: 500,
+    width: '100%',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.2,
+    shadowRadius: 32,
+    elevation: 12,
   },
   topLabel: {
-    fontSize: 17,
-    marginBottom: 16,
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 20,
+    textTransform: 'uppercase',
+    letterSpacing: 1.5,
+  },
+  valueContainer: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginBottom: 32,
+  },
+  currencySymbol: {
+    fontSize: 48,
+    fontWeight: '800',
+    marginRight: 8,
   },
   largeValue: {
-    fontSize: 72,
-    fontWeight: '700',
-    marginBottom: 16,
+    fontSize: 80,
+    fontWeight: '800',
+    letterSpacing: -2,
+  },
+  divider: {
+    width: '100%',
+    height: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+    marginBottom: 24,
   },
   bottomLabel: {
-    fontSize: 17,
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 8,
+    textTransform: 'uppercase',
+    letterSpacing: 1.2,
+  },
+  hourlyValue: {
+    fontSize: 32,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  perHourText: {
+    fontSize: 15,
+    fontWeight: '500',
   },
 });

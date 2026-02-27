@@ -1,3 +1,4 @@
+
 const tintColorLight = "#0a7ea4";
 const tintColorDark = "#fff";
 
@@ -20,6 +21,27 @@ export const appleRed = "#FF3B30";
 
 export const borderColor = "#A1A1AA80";
 export const appleGreen = "#34C759";
+
+// Premium color palette
+export const premiumColors = {
+  // Gradients
+  gradientStart: '#667eea',
+  gradientEnd: '#764ba2',
+  gradientStartLight: '#f093fb',
+  gradientEndLight: '#f5576c',
+  
+  // Accent colors
+  gold: '#FFD700',
+  platinum: '#E5E4E2',
+  rose: '#FF6B9D',
+  
+  // Sophisticated neutrals
+  charcoal: '#2C2C2E',
+  slate: '#48484A',
+  pearl: '#F9F9FB',
+  ivory: '#FAFAFA',
+};
+
 export const Colors = {
   light: {
     text: "#11181C",

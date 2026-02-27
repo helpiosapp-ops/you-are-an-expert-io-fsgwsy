@@ -2,20 +2,24 @@
 import { StyleSheet, ViewStyle, TextStyle } from 'react-native';
 
 export const colors = {
-  // Neutral, professional color scheme for a utility app
-  primary: '#007AFF',        // iOS Blue
-  secondary: '#5856D6',      // iOS Purple
-  accent: '#34C759',         // iOS Green
-  background: '#FFFFFF',     // White background (light mode)
-  backgroundDark: '#000000', // Black background (dark mode)
-  text: '#000000',           // Black text (light mode)
-  textDark: '#FFFFFF',       // White text (dark mode)
-  textSecondary: '#8E8E93',  // iOS Gray
-  textSecondaryDark: '#98989D',
-  card: '#F2F2F7',           // Light gray card (light mode)
-  cardDark: '#1C1C1E',       // Dark gray card (dark mode)
-  border: '#C6C6C8',
-  borderDark: '#38383A',
+  // Premium color scheme
+  primary: '#667eea',
+  primaryDark: '#764ba2',
+  secondary: '#f093fb',
+  secondaryDark: '#f5576c',
+  accent: '#FFD700',
+  background: '#FAFAFA',
+  backgroundDark: '#0A0A0B',
+  text: '#1A1A1C',
+  textDark: '#FFFFFF',
+  textSecondary: '#6B6B70',
+  textSecondaryDark: '#A0A0A5',
+  card: '#FFFFFF',
+  cardDark: '#1C1C1E',
+  border: '#E5E5EA',
+  borderDark: '#2C2C2E',
+  shadow: 'rgba(0, 0, 0, 0.08)',
+  shadowDark: 'rgba(0, 0, 0, 0.3)',
 };
 
 export const buttonStyles = StyleSheet.create({

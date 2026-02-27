@@ -5,6 +5,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { IconSymbol } from '@/components/IconSymbol';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const HISTORY_KEY = '@minute_cost_history';
 
@@ -74,7 +75,7 @@ export default function HistoryScreen() {
     }
     if (diffDays < 7) {
       const daysText = diffDays === 1 ? 'day' : 'days';
-      return `${daysDays} ${daysText} ago`;
+      return `${diffDays} ${daysText} ago`;
     }
     
     const month = date.toLocaleString('default', { month: 'short' });
@@ -101,6 +102,10 @@ export default function HistoryScreen() {
   const emptyStateText = 'No saved results yet';
   const emptyStateSubtext = 'Your calculation history will appear here';
 
+  const gradientColors = isDark 
+    ? ['#667eea', '#764ba2'] 
+    : ['#f093fb', '#f5576c'];
+
   return (
     <>
       <Stack.Screen 
@@ -108,21 +113,30 @@ export default function HistoryScreen() {
           headerShown: true,
           title: 'History',
           headerBackTitle: 'Back',
+          headerStyle: {
+            backgroundColor: isDark ? '#0A0A0B' : '#FAFAFA',
+          },
+          headerTintColor: isDark ? '#FFFFFF' : '#1A1A1C',
         }} 
       />
-      <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
+      <View style={[styles.container, { backgroundColor: isDark ? '#0A0A0B' : '#FAFAFA' }]}>
         {history.length === 0 ? (
           <View style={styles.emptyState}>
-            <IconSymbol
-              ios_icon_name="clock"
-              android_material_icon_name="history"
-              size={64}
-              color={isDark ? '#38383A' : '#C6C6C8'}
-            />
-            <Text style={[styles.emptyStateText, { color: isDark ? '#98989D' : '#8E8E93' }]}>
+            <View style={[
+              styles.emptyIconContainer,
+              { backgroundColor: isDark ? 'rgba(102, 126, 234, 0.1)' : 'rgba(240, 147, 251, 0.1)' }
+            ]}>
+              <IconSymbol
+                ios_icon_name="clock"
+                android_material_icon_name="history"
+                size={64}
+                color={isDark ? '#667eea' : '#f093fb'}
+              />
+            </View>
+            <Text style={[styles.emptyStateText, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
               {emptyStateText}
             </Text>
-            <Text style={[styles.emptyStateSubtext, { color: isDark ? '#636366' : '#AEAEB2' }]}>
+            <Text style={[styles.emptyStateSubtext, { color: isDark ? '#6B6B70' : '#A0A0A5' }]}>
               {emptyStateSubtext}
             </Text>
           </View>
@@ -145,36 +159,41 @@ export default function HistoryScreen() {
                     style={[
                       styles.historyCard,
                       {
-                        backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
-                        borderColor: isDark ? '#38383A' : '#C6C6C8',
+                        backgroundColor: isDark ? '#1C1C1E' : '#FFFFFF',
                       }
                     ]}
                   >
                     <View style={styles.cardHeader}>
-                      <Text style={[styles.dateText, { color: isDark ? '#98989D' : '#8E8E93' }]}>
+                      <Text style={[styles.dateText, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
                         {dateText}
                       </Text>
-                      <Text style={[styles.timeText, { color: isDark ? '#636366' : '#AEAEB2' }]}>
+                      <Text style={[styles.timeText, { color: isDark ? '#6B6B70' : '#A0A0A5' }]}>
                         {timeText}
                       </Text>
                     </View>
                     
                     <View style={styles.cardContent}>
                       <View style={styles.resultRow}>
-                        <Text style={[styles.resultLabel, { color: isDark ? '#98989D' : '#8E8E93' }]}>
+                        <Text style={[styles.resultLabel, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
                           Cost per minute
                         </Text>
-                        <Text style={[styles.resultValue, { color: isDark ? '#FFFFFF' : '#000000' }]}>
-                          {currencySymbol}
-                          {perMinuteText}
-                        </Text>
+                        <View style={styles.resultValueContainer}>
+                          <Text style={[styles.resultCurrency, { color: isDark ? '#FFD700' : '#f5576c' }]}>
+                            {currencySymbol}
+                          </Text>
+                          <Text style={[styles.resultValue, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
+                            {perMinuteText}
+                          </Text>
+                        </View>
                       </View>
                       
+                      <View style={[styles.dividerSmall, { backgroundColor: isDark ? '#2C2C2E' : '#E5E5EA' }]} />
+                      
                       <View style={styles.resultRow}>
-                        <Text style={[styles.resultLabel, { color: isDark ? '#98989D' : '#8E8E93' }]}>
+                        <Text style={[styles.resultLabel, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
                           Hourly value
                         </Text>
-                        <Text style={[styles.resultSubvalue, { color: isDark ? '#98989D' : '#8E8E93' }]}>
+                        <Text style={[styles.resultSubvalue, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
                           {currencySymbol}
                           {hourlyText}
                         </Text>
@@ -185,14 +204,32 @@ export default function HistoryScreen() {
               })}
             </ScrollView>
 
-            <View style={[styles.bottomBar, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
+            <View style={[
+              styles.bottomBar, 
+              { 
+                backgroundColor: isDark ? '#0A0A0B' : '#FAFAFA',
+                borderTopColor: isDark ? '#2C2C2E' : '#E5E5EA',
+              }
+            ]}>
               <TouchableOpacity
-                style={styles.clearButton}
+                style={[
+                  styles.clearButton,
+                  { 
+                    backgroundColor: isDark ? 'rgba(255, 59, 48, 0.15)' : 'rgba(255, 59, 48, 0.1)',
+                    borderColor: '#FF3B30',
+                  }
+                ]}
                 onPress={() => {
                   console.log('Clear history button tapped');
                   setShowClearConfirm(true);
                 }}
               >
+                <IconSymbol
+                  ios_icon_name="trash.fill"
+                  android_material_icon_name="delete"
+                  size={20}
+                  color="#FF3B30"
+                />
                 <Text style={[styles.clearButtonText, { color: '#FF3B30' }]}>
                   Clear History
                 </Text>
@@ -210,22 +247,40 @@ export default function HistoryScreen() {
       >
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: isDark ? '#1C1C1E' : '#FFFFFF' }]}>
-            <Text style={[styles.modalTitle, { color: isDark ? '#FFFFFF' : '#000000' }]}>
+            <View style={[
+              styles.modalIconContainer,
+              { backgroundColor: isDark ? 'rgba(255, 59, 48, 0.15)' : 'rgba(255, 59, 48, 0.1)' }
+            ]}>
+              <IconSymbol
+                ios_icon_name="exclamationmark.triangle.fill"
+                android_material_icon_name="warning"
+                size={32}
+                color="#FF3B30"
+              />
+            </View>
+            
+            <Text style={[styles.modalTitle, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
               Clear History?
             </Text>
-            <Text style={[styles.modalMessage, { color: isDark ? '#98989D' : '#8E8E93' }]}>
-              This will permanently delete all saved calculation results.
+            <Text style={[styles.modalMessage, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
+              This will permanently delete all saved calculation results. This action cannot be undone.
             </Text>
             
             <View style={styles.modalButtons}>
               <TouchableOpacity
-                style={[styles.modalButton, styles.modalButtonCancel]}
+                style={[
+                  styles.modalButton, 
+                  styles.modalButtonCancel,
+                  { 
+                    backgroundColor: isDark ? '#2C2C2E' : '#F2F2F7',
+                  }
+                ]}
                 onPress={() => {
                   console.log('Clear history cancelled');
                   setShowClearConfirm(false);
                 }}
               >
-                <Text style={[styles.modalButtonText, { color: '#007AFF' }]}>
+                <Text style={[styles.modalButtonText, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
                   Cancel
                 </Text>
               </TouchableOpacity>
@@ -237,7 +292,7 @@ export default function HistoryScreen() {
                   clearHistory();
                 }}
               >
-                <Text style={[styles.modalButtonText, { color: '#FF3B30' }]}>
+                <Text style={[styles.modalButtonText, { color: '#FFFFFF' }]}>
                   Clear
                 </Text>
               </TouchableOpacity>
@@ -260,45 +315,61 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 32,
   },
-  emptyStateText: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginTop: 24,
-    textAlign: 'center',
+  emptyIconContainer: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 24,
   },
-  emptyStateSubtext: {
-    fontSize: 15,
+  emptyStateText: {
+    fontSize: 24,
+    fontWeight: '700',
     marginTop: 8,
     textAlign: 'center',
+    letterSpacing: -0.5,
+  },
+  emptyStateSubtext: {
+    fontSize: 16,
+    marginTop: 8,
+    textAlign: 'center',
+    fontWeight: '400',
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
     padding: 20,
-    paddingBottom: 100,
+    paddingBottom: 120,
   },
   historyCard: {
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 16,
-    marginBottom: 12,
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
   },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 16,
   },
   dateText: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: -0.3,
   },
   timeText: {
-    fontSize: 13,
+    fontSize: 14,
+    fontWeight: '500',
   },
   cardContent: {
-    gap: 8,
+    gap: 12,
   },
   resultRow: {
     flexDirection: 'row',
@@ -306,15 +377,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   resultLabel: {
-    fontSize: 15,
+    fontSize: 14,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  resultValueContainer: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
+  resultCurrency: {
+    fontSize: 18,
+    fontWeight: '700',
+    marginRight: 4,
   },
   resultValue: {
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: -0.5,
   },
   resultSubvalue: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '600',
+  },
+  dividerSmall: {
+    height: 1,
+    marginVertical: 4,
   },
   bottomBar: {
     position: 'absolute',
@@ -325,19 +413,25 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingBottom: Platform.OS === 'ios' ? 32 : 16,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(0, 0, 0, 0.1)',
   },
   clearButton: {
+    flexDirection: 'row',
     paddingVertical: 16,
+    paddingHorizontal: 24,
     alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 16,
+    borderWidth: 1.5,
+    gap: 8,
   },
   clearButtonText: {
     fontSize: 17,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 32,
@@ -345,48 +439,57 @@ const styles = StyleSheet.create({
   modalContent: {
     width: '100%',
     maxWidth: 400,
-    borderRadius: 14,
-    padding: 24,
+    borderRadius: 24,
+    padding: 32,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    shadowRadius: 24,
+    elevation: 12,
+    alignItems: 'center',
+  },
+  modalIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
   },
   modalTitle: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 24,
+    fontWeight: '800',
     marginBottom: 12,
     textAlign: 'center',
+    letterSpacing: -0.5,
   },
   modalMessage: {
-    fontSize: 15,
-    lineHeight: 20,
-    marginBottom: 24,
+    fontSize: 16,
+    lineHeight: 24,
+    marginBottom: 28,
     textAlign: 'center',
+    fontWeight: '400',
   },
   modalButtons: {
     flexDirection: 'row',
     gap: 12,
+    width: '100%',
   },
   modalButton: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 10,
+    paddingVertical: 16,
+    borderRadius: 14,
     alignItems: 'center',
   },
   modalButtonCancel: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: '#007AFF',
+    borderWidth: 0,
   },
   modalButtonConfirm: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: '#FF3B30',
+    backgroundColor: '#FF3B30',
   },
   modalButtonText: {
     fontSize: 17,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
 });
