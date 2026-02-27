@@ -113,6 +113,12 @@ export default function HomeScreen() {
     }
   };
 
+  const handleHomePress = () => {
+    console.log('Home button tapped - navigating to home');
+    setShowSettings(false);
+    router.push('/(tabs)/(home)');
+  };
+
   const calculatePerMinute = (): string => {
     const hourly = parseFloat(hourlyValue);
     if (isNaN(hourly) || hourly <= 0) {
@@ -311,10 +317,7 @@ export default function HomeScreen() {
                 backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
               }
             ]}
-            onPress={() => {
-              console.log('Home button tapped');
-              setShowSettings(false);
-            }}
+            onPress={handleHomePress}
           >
             <IconSymbol
               ios_icon_name="house.fill"
