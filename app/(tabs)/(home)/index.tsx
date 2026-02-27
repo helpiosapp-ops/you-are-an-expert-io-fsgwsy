@@ -162,7 +162,6 @@ export default function HomeScreen() {
                   keyboardType="decimal-pad"
                   placeholder="0"
                   placeholderTextColor={isDark ? '#6B6B70' : '#A0A0A5'}
-                  autoFocus={true}
                 />
               </View>
 
