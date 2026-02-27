@@ -1,0 +1,330 @@
+
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Platform } from 'react-native';
+import { Stack } from 'expo-router';
+import { useTheme } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { IconSymbol } from '@/components/IconSymbol';
+
+const STORAGE_KEY = '@minute_cost_hourly_value';
+const CURRENCY_KEY = '@minute_cost_currency';
+
+export default function HomeScreen() {
+  const { colors } = useTheme();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+
+  const [hourlyValue, setHourlyValue] = useState<string>('');
+  const [currency, setCurrency] = useState<string>('€');
+  const [isSetup, setIsSetup] = useState<boolean>(false);
+  const [showSettings, setShowSettings] = useState<boolean>(false);
+  const [inputValue, setInputValue] = useState<string>('');
+
+  useEffect(() => {
+    console.log('Loading saved hourly value and currency');
+    loadSavedData();
+  }, []);
+
+  const loadSavedData = async () => {
+    try {
+      const savedValue = await AsyncStorage.getItem(STORAGE_KEY);
+      const savedCurrency = await AsyncStorage.getItem(CURRENCY_KEY);
+      
+      if (savedValue !== null) {
+        console.log('Loaded hourly value:', savedValue);
+        setHourlyValue(savedValue);
+        setInputValue(savedValue);
+        setIsSetup(true);
+      }
+      
+      if (savedCurrency !== null) {
+        console.log('Loaded currency:', savedCurrency);
+        setCurrency(savedCurrency);
+      }
+    } catch (error) {
+      console.log('Error loading saved data:', error);
+    }
+  };
+
+  const saveValue = async () => {
+    console.log('Saving hourly value:', inputValue);
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, inputValue);
+      await AsyncStorage.setItem(CURRENCY_KEY, currency);
+      setHourlyValue(inputValue);
+      setIsSetup(true);
+      setShowSettings(false);
+    } catch (error) {
+      console.log('Error saving value:', error);
+    }
+  };
+
+  const calculatePerMinute = (): string => {
+    const hourly = parseFloat(hourlyValue);
+    if (isNaN(hourly) || hourly <= 0) {
+      return '0.00';
+    }
+    const perMinute = hourly / 60;
+    return perMinute.toFixed(2);
+  };
+
+  const perMinuteValue = calculatePerMinute();
+  const hourlyDisplayValue = hourlyValue || '0';
+
+  // Setup screen
+  if (!isSetup || showSettings) {
+    return (
+      <>
+        <Stack.Screen 
+          options={{ 
+            headerShown: false,
+          }} 
+        />
+        <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
+          <View style={styles.setupContent}>
+            <Text style={[styles.setupTitle, { color: isDark ? '#FFFFFF' : '#000000' }]}>
+              {isSetup ? 'Settings' : 'Setup'}
+            </Text>
+            
+            <View style={styles.inputSection}>
+              <Text style={[styles.label, { color: isDark ? '#FFFFFF' : '#000000' }]}>
+                Hourly value
+              </Text>
+              <Text style={[styles.helperText, { color: isDark ? '#98989D' : '#8E8E93' }]}>
+                Enter how much one hour of your time is worth to you.
+              </Text>
+              
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: isDark ? '#1C1C1E' : '#F2F2F7',
+                    color: isDark ? '#FFFFFF' : '#000000',
+                    borderColor: isDark ? '#38383A' : '#C6C6C8',
+                  }
+                ]}
+                value={inputValue}
+                onChangeText={setInputValue}
+                keyboardType="decimal-pad"
+                placeholder="0"
+                placeholderTextColor={isDark ? '#98989D' : '#8E8E93'}
+              />
+            </View>
+
+            <View style={styles.inputSection}>
+              <Text style={[styles.label, { color: isDark ? '#FFFFFF' : '#000000' }]}>
+                Currency
+              </Text>
+              
+              <View style={styles.currencyRow}>
+                {['€', '$', '£', '¥'].map((curr) => {
+                  const isSelected = currency === curr;
+                  return (
+                    <TouchableOpacity
+                      key={curr}
+                      style={[
+                        styles.currencyButton,
+                        {
+                          backgroundColor: isSelected 
+                            ? '#007AFF' 
+                            : (isDark ? '#1C1C1E' : '#F2F2F7'),
+                          borderColor: isSelected 
+                            ? '#007AFF' 
+                            : (isDark ? '#38383A' : '#C6C6C8'),
+                        }
+                      ]}
+                      onPress={() => {
+                        console.log('Currency selected:', curr);
+                        setCurrency(curr);
+                      }}
+                    >
+                      <Text style={[
+                        styles.currencyText,
+                        { color: isSelected ? '#FFFFFF' : (isDark ? '#FFFFFF' : '#000000') }
+                      ]}>
+                        {curr}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            <TouchableOpacity
+              style={[
+                styles.saveButton,
+                { opacity: inputValue.trim() === '' ? 0.5 : 1 }
+              ]}
+              onPress={saveValue}
+              disabled={inputValue.trim() === ''}
+            >
+              <Text style={styles.saveButtonText}>
+                {isSetup ? 'Save' : 'Continue'}
+              </Text>
+            </TouchableOpacity>
+
+            {isSetup && (
+              <TouchableOpacity
+                style={styles.cancelButton}
+                onPress={() => {
+                  console.log('Settings cancelled');
+                  setShowSettings(false);
+                  setInputValue(hourlyValue);
+                }}
+              >
+                <Text style={[styles.cancelButtonText, { color: '#007AFF' }]}>
+                  Cancel
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+      </>
+    );
+  }
+
+  // Main screen
+  return (
+    <>
+      <Stack.Screen 
+        options={{ 
+          headerShown: false,
+        }} 
+      />
+      <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#FFFFFF' }]}>
+        <TouchableOpacity
+          style={styles.settingsButton}
+          onPress={() => {
+            console.log('Settings button tapped');
+            setShowSettings(true);
+          }}
+        >
+          <IconSymbol
+            ios_icon_name="gear"
+            android_material_icon_name="settings"
+            size={24}
+            color={isDark ? '#FFFFFF' : '#000000'}
+          />
+        </TouchableOpacity>
+
+        <View style={styles.mainContent}>
+          <Text style={[styles.topLabel, { color: isDark ? '#98989D' : '#8E8E93' }]}>
+            Cost per minute
+          </Text>
+          
+          <Text style={[styles.largeValue, { color: isDark ? '#FFFFFF' : '#000000' }]}>
+            {currency}
+            {perMinuteValue}
+          </Text>
+          
+          <Text style={[styles.bottomLabel, { color: isDark ? '#98989D' : '#8E8E93' }]}>
+            Based on {currency}
+            {hourlyDisplayValue} per hour
+          </Text>
+        </View>
+      </View>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingTop: Platform.OS === 'android' ? 48 : 0,
+  },
+  setupContent: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+    maxWidth: 500,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  setupTitle: {
+    fontSize: 34,
+    fontWeight: '700',
+    marginBottom: 40,
+    textAlign: 'center',
+  },
+  inputSection: {
+    marginBottom: 32,
+  },
+  label: {
+    fontSize: 17,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  helperText: {
+    fontSize: 15,
+    marginBottom: 12,
+    lineHeight: 20,
+  },
+  input: {
+    fontSize: 17,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  currencyRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  currencyButton: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  currencyText: {
+    fontSize: 20,
+    fontWeight: '600',
+  },
+  saveButton: {
+    backgroundColor: '#007AFF',
+    paddingVertical: 16,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  saveButtonText: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  cancelButton: {
+    paddingVertical: 16,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  cancelButtonText: {
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  settingsButton: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 60 : 60,
+    right: 20,
+    padding: 8,
+    zIndex: 10,
+  },
+  mainContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+  },
+  topLabel: {
+    fontSize: 17,
+    marginBottom: 16,
+  },
+  largeValue: {
+    fontSize: 72,
+    fontWeight: '700',
+    marginBottom: 16,
+  },
+  bottomLabel: {
+    fontSize: 17,
+  },
+});
