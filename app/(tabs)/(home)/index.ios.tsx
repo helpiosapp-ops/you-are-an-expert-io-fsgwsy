@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Platform } from 'react-native';
+import { StyleSheet, View, Text, TextInput, TouchableOpacity, useColorScheme, Platform, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -118,119 +118,121 @@ export default function HomeScreen() {
             headerShown: false,
           }} 
         />
-        <LinearGradient
-          colors={gradientColors}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.gradientBackground}
-        >
-          <View style={styles.setupContainer}>
-            <View style={styles.setupHeader}>
-              <Text style={styles.setupTitle}>
-                Minute Cost
-              </Text>
-              <Text style={styles.setupSubtitle}>
-                Understand the value of your time
-              </Text>
-            </View>
-            
-            <View style={[
-              styles.setupCard,
-              {
-                backgroundColor: isDark ? 'rgba(28, 28, 30, 0.95)' : 'rgba(255, 255, 255, 0.95)',
-              }
-            ]}>
-              <View style={styles.inputSection}>
-                <Text style={[styles.label, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
-                  Hourly value
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <LinearGradient
+            colors={gradientColors}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.gradientBackground}
+          >
+            <View style={styles.setupContainer}>
+              <View style={styles.setupHeader}>
+                <Text style={styles.setupTitle}>
+                  Minute Cost
                 </Text>
-                <Text style={[styles.helperText, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
-                  Enter how much one hour of your time is worth to you.
+                <Text style={styles.setupSubtitle}>
+                  Understand the value of your time
                 </Text>
-                
-                <TextInput
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: isDark ? 'rgba(44, 44, 46, 0.6)' : 'rgba(242, 242, 247, 0.8)',
-                      color: isDark ? '#FFFFFF' : '#1A1A1C',
-                      borderColor: isDark ? 'rgba(212, 175, 55, 0.3)' : 'rgba(192, 192, 192, 0.3)',
-                    }
-                  ]}
-                  value={inputValue}
-                  onChangeText={setInputValue}
-                  keyboardType="decimal-pad"
-                  placeholder="0"
-                  placeholderTextColor={isDark ? '#6B6B70' : '#A0A0A5'}
-                />
               </View>
-
-              <View style={styles.inputSection}>
-                <Text style={[styles.label, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
-                  Currency
-                </Text>
-                
-                <View style={styles.currencyRow}>
-                  {['€', '$', '£', '¥'].map((curr) => {
-                    const isSelected = currency === curr;
-                    return (
-                      <TouchableOpacity
-                        key={curr}
-                        style={[
-                          styles.currencyButton,
-                          {
-                            backgroundColor: isSelected 
-                              ? (isDark ? '#000000' : '#1a1a1a')
-                              : (isDark ? 'rgba(44, 44, 46, 0.6)' : 'rgba(242, 242, 247, 0.8)'),
-                            borderColor: isSelected 
-                              ? (isDark ? '#D4AF37' : '#C0C0C0')
-                              : (isDark ? 'rgba(212, 175, 55, 0.3)' : 'rgba(192, 192, 192, 0.3)'),
-                            shadowColor: isSelected ? (isDark ? '#D4AF37' : '#C0C0C0') : 'transparent',
-                            shadowOffset: { width: 0, height: 4 },
-                            shadowOpacity: isSelected ? 0.3 : 0,
-                            shadowRadius: 8,
-                            elevation: isSelected ? 4 : 0,
-                          }
-                        ]}
-                        onPress={() => {
-                          console.log('Currency selected:', curr);
-                          setCurrency(curr);
-                        }}
-                      >
-                        <Text style={[
-                          styles.currencyText,
-                          { color: isSelected ? (isDark ? '#D4AF37' : '#FFFFFF') : (isDark ? '#FFFFFF' : '#1A1A1C') }
-                        ]}>
-                          {curr}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
-
-              <LinearGradient
-                colors={isDark ? ['#000000', '#1a1a1a'] : ['#1a1a1a', '#000000']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={[
-                  styles.saveButton,
-                  { opacity: inputValue.trim() === '' ? 0.5 : 1 }
-                ]}
-              >
-                <TouchableOpacity
-                  style={styles.saveButtonInner}
-                  onPress={saveValue}
-                  disabled={inputValue.trim() === ''}
-                >
-                  <Text style={styles.saveButtonText}>
-                    Continue
+              
+              <View style={[
+                styles.setupCard,
+                {
+                  backgroundColor: isDark ? 'rgba(28, 28, 30, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+                }
+              ]}>
+                <View style={styles.inputSection}>
+                  <Text style={[styles.label, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
+                    Hourly value
                   </Text>
-                </TouchableOpacity>
-              </LinearGradient>
+                  <Text style={[styles.helperText, { color: isDark ? '#A0A0A5' : '#6B6B70' }]}>
+                    Enter how much one hour of your time is worth to you.
+                  </Text>
+                  
+                  <TextInput
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: isDark ? 'rgba(44, 44, 46, 0.6)' : 'rgba(242, 242, 247, 0.8)',
+                        color: isDark ? '#FFFFFF' : '#1A1A1C',
+                        borderColor: isDark ? 'rgba(212, 175, 55, 0.3)' : 'rgba(192, 192, 192, 0.3)',
+                      }
+                    ]}
+                    value={inputValue}
+                    onChangeText={setInputValue}
+                    keyboardType="decimal-pad"
+                    placeholder="0"
+                    placeholderTextColor={isDark ? '#6B6B70' : '#A0A0A5'}
+                  />
+                </View>
+
+                <View style={styles.inputSection}>
+                  <Text style={[styles.label, { color: isDark ? '#FFFFFF' : '#1A1A1C' }]}>
+                    Currency
+                  </Text>
+                  
+                  <View style={styles.currencyRow}>
+                    {['€', '$', '£', '¥'].map((curr) => {
+                      const isSelected = currency === curr;
+                      return (
+                        <TouchableOpacity
+                          key={curr}
+                          style={[
+                            styles.currencyButton,
+                            {
+                              backgroundColor: isSelected 
+                                ? (isDark ? '#000000' : '#1a1a1a')
+                                : (isDark ? 'rgba(44, 44, 46, 0.6)' : 'rgba(242, 242, 247, 0.8)'),
+                              borderColor: isSelected 
+                                ? (isDark ? '#D4AF37' : '#C0C0C0')
+                                : (isDark ? 'rgba(212, 175, 55, 0.3)' : 'rgba(192, 192, 192, 0.3)'),
+                              shadowColor: isSelected ? (isDark ? '#D4AF37' : '#C0C0C0') : 'transparent',
+                              shadowOffset: { width: 0, height: 4 },
+                              shadowOpacity: isSelected ? 0.3 : 0,
+                              shadowRadius: 8,
+                              elevation: isSelected ? 4 : 0,
+                            }
+                          ]}
+                          onPress={() => {
+                            console.log('Currency selected:', curr);
+                            setCurrency(curr);
+                          }}
+                        >
+                          <Text style={[
+                            styles.currencyText,
+                            { color: isSelected ? (isDark ? '#D4AF37' : '#FFFFFF') : (isDark ? '#FFFFFF' : '#1A1A1C') }
+                          ]}>
+                            {curr}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+
+                <LinearGradient
+                  colors={isDark ? ['#000000', '#1a1a1a'] : ['#1a1a1a', '#000000']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={[
+                    styles.saveButton,
+                    { opacity: inputValue.trim() === '' ? 0.5 : 1 }
+                  ]}
+                >
+                  <TouchableOpacity
+                    style={styles.saveButtonInner}
+                    onPress={saveValue}
+                    disabled={inputValue.trim() === ''}
+                  >
+                    <Text style={styles.saveButtonText}>
+                      Continue
+                    </Text>
+                  </TouchableOpacity>
+                </LinearGradient>
+              </View>
             </View>
-          </View>
-        </LinearGradient>
+          </LinearGradient>
+        </TouchableWithoutFeedback>
       </>
     );
   }
